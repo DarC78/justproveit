@@ -40,3 +40,12 @@ test('follow-up row colours use UK calendar dates including the summer midnight 
  assert.equal(style('2026-07-03',now).backgroundColor,'#dbeafe');
  assert.equal(style('2026-12-31',new Date('2027-01-01T00:01:00Z')).backgroundColor,'#fee2e2');
 });
+
+test('postal steps save the selected fixed step and show persisted actor and date',async()=>{
+ const code=ts.transpileModule(fs.readFileSync('src/components/PostalProgress.tsx','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+ const slots=[],effects=[],posts=[];let cursor=0,tree;const react={useState(initial){const i=cursor++;if(!(i in slots))slots[i]=initial;return [slots[i],v=>slots[i]=typeof v==='function'?v(slots[i]):v];},useRef(v){const i=cursor++;return slots[i]??={current:v};},useEffect(fn,deps){const i=cursor++;if(!slots[i]||deps.some((v,n)=>v!==slots[i][n])){slots[i]=deps;effects.push(fn);}}};
+ const mod={};vm.runInNewContext(code,{exports:mod,Intl,Date,AbortController,process:{env:{}},crypto:{randomUUID:()=> 'request-1'},fetch:async(url,o)=>{assert.match(url,/customers\/customer-1\/internal$/);if(o.method){const b=JSON.parse(o.body);posts.push(b);return{ok:true,json:async()=>({success:true,action:'postal',recordId:'customer-1',note:{id:'stamp',postalStep:b.step,actor:'agent@example.com',atUtc:'2026-11-30T12:00:00Z'}})};}return{ok:true,json:async()=>({recordId:'customer-1',notes:[]})};},require:n=>n==='react'?react:n==='react/jsx-runtime'?{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})}:{API_BASE_URL:'http://fixture'}});
+ const walk=n=>!n?[]:Array.isArray(n)?n.flatMap(walk):typeof n==='object'?[n,...walk(n.props?.children)]:[];
+ function render(){cursor=0;tree=mod.default({token:'token',id:'customer-1',kind:'customer',name:'Client'});for(const n of walk(tree).filter(n=>n.type==='dialog'))n.props.ref.current={showModal(){}};effects.splice(0).forEach(fn=>fn());}
+ render();walk(tree).find(n=>n.type==='button').props.onClick();render();await tick();render();const inputs=walk(tree).filter(n=>n.type==='input');assert.equal(inputs.length,3);assert.equal(posts.length,0);inputs[1].props.onChange();await tick();render();assert.deepEqual(JSON.parse(JSON.stringify(posts[0])),{action:'postal',step:'posted_to_ipc',requestId:'request-1'});assert.equal(walk(tree).filter(n=>n.type==='input')[1].props.checked,true);assert.equal(walk(tree).filter(n=>n.type==='input')[1].props.disabled,true);assert.match(JSON.stringify(tree),/agent@example.com/);
+});

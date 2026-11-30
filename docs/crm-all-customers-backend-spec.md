@@ -167,3 +167,8 @@ Manual bank transfers: the shared per-lead action controls expose Confirm bank p
 ## Royal Mail history entries (30 November 2026)
 
 CRM history includes a separate royal_mail event per tracking number from authenticated Royal Mail confirmations. Each row shows receipt time, tracking number and a clickable canonical Royal Mail tracking URL. Postage purchase does not confirm collection or delivery and does not advance stages. Existing held receipts can be displayed through a unique full-name/customer-email match, respecting any recorded service-file address; ambiguous names stay hidden. This read-only projection does not rematch notification records, release held messages or send anything. Entries participate in global history pagination.
+
+
+### Manual postal confirmations (30 November 2026)
+
+The Postal steps action records Envelope Posted to Client; Client posted the envelope to IPC; Client confirmed IPC confirmation. Each is an explicit, one-time confirmation with authenticated actor and UTC confirmation time (shown in UK time). These facts are available without a tracked label and do not automatically complete service stages or send messages. The internal endpoint accepts action=postal, step=posted_to_client|posted_to_ipc|ipc_confirmation and a request UUID. Contact-lock persistence stores a note with postalStep; both request and step deduplication prevent duplicate confirmations. Customer rows resolve/create their plain CRM identity through the existing customer-notes rules. No imported sale data is rewritten.
