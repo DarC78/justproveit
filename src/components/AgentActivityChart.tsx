@@ -5,34 +5,40 @@ type Bin=AgentActivityHistogram['bins'][number];
 const value=(bin:Bin,key:typeof series[number]['key'])=>bin[key]||0;
 const amount=(n:number)=>Number(n.toFixed(2)).toString();
 const intervalEnd=(time:string)=>{const [h,m]=time.split(':').map(Number),minute=h*60+m+4;return String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');};
-const describe=(b:Bin)=>`${b.time}-${intervalEnd(b.time)}: ${series.map(s=>`${s.label} ${amount(value(b,s.key))} ${s.unit}`).join('; ')}`;
+const describe=(b:Bin)=>`${b.date?b.date+' ':''}${b.time}-${intervalEnd(b.time)}${b.startUtc?' ('+b.startUtc+')':''}: ${series.map(s=>`${s.label} ${amount(value(b,s.key))} ${s.unit}`).join('; ')}`;
 export default function AgentActivityChart({data,loading}:{data?:AgentActivityHistogram;loading:boolean}){
  const [active,setActive]=useState<number|null>(null);
- const max=Math.max(1,...(data?.bins.map(b=>series.reduce((sum,s)=>sum+value(b,s.key),0))||[])),step=Math.max(1,Math.ceil(max/4)),ceiling=step*4;
- const width=1200,height=300,left=62,top=24,bottom=252,plot=width-left-20;
+ const max=(data?.bins||[]).reduce((highest,b)=>Math.max(highest,series.reduce((sum,s)=>sum+value(b,s.key),0)),1),step=Math.max(1,Math.ceil(max/4)),ceiling=step*4;
+ const days:Array<{date:string;start:number;length:number;activity:number}>=[];
+ (data?.bins||[]).forEach((bin,i)=>{const date=bin.date||data?.date||'';let day=days.at(-1);if(!day||day.date!==date){day={date,start:i,length:0,activity:0};days.push(day);}day.length++;day.activity+=series.reduce((n,s)=>n+value(bin,s.key),0);});
+ const width=Math.max(1200,days.length*100+82),height=340,left=62,top=24,bottom=252,plot=width-left-20,binCount=Math.max(1,data?.bins.length||0),barWidth=plot/binCount;
  const selected=active===null?null:data?.bins[active];
  const durations=data?.bins.reduce((n,b)=>n+value(b,'talkedMinutes')+value(b,'clericalMinutes')+value(b,'pauseMinutes'),0)||0;
  const fromDate=data?.fromDate||data?.date,toDate=data?.toDate||data?.date;
  const period=fromDate&&toDate?(fromDate===toDate?fromDate:`${fromDate} to ${toDate}`):'Selected date range';
  return <section aria-label="CRM activity report" aria-busy={loading}>
   <h3>CRM activity and agent time - {period}</h3>
-  <p>Stacked five-minute intervals: 1 unit = 1 minute for talking, clerical and pause; 1 unit = 1 recorded CRM event for blue. Time can overlap CRM activity. Values add across all selected dates and agents. Timezone: Romania (Europe/Bucharest).</p>
+  <p>Continuous five-minute timeline: each date is shown separately, including overnight hours and intervals with no recorded activity. Values add across selected agents only. Talking, clerical and pause use minutes; blue shows CRM event counts. Timezone: Romania (Europe/Bucharest).</p>
   <ul className="legend" aria-label="Chart legend">{series.map(s=><li key={s.key}><span style={{background:s.color}}/>{s.label} ({s.unit})</li>)}</ul>
-  {loading?<p role="status">Loading activity...</p>:!data?<p role="status">CRM activity is unavailable for this report.</p>:<>
-   <p><strong>{data.total} CRM events between 06:00 and 23:59 across {period}.</strong>{data.total===0&&durations===0?' No recorded activity in this period.':''} Presence heartbeats are excluded.</p>
+  {loading?<p role="status">Loading activity...</p>:!data?<p role="status">CRM activity is unavailable for this report.</p>:data.layout!=='timeline'?<p role="status">The daily timeline is not available in this response. Refresh the report to load separate dates.</p>:<>
+   <p><strong>{data.total} CRM events across {period}, 00:00 to 23:59 each day.</strong>{data.total===0&&durations===0?' No recorded activity in this period.':''} Presence heartbeats are excluded.</p>
    <p className="detail" aria-live="polite">{selected?describe(selected):'Hover over or focus a bar for minutes and CRM event counts.'}</p>
    <div className="chart-scroll">
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Agent activity for ${period}, Romania time, ${data.total} CRM events. Each bar aggregates the same five-minute interval across selected dates; durations are minutes.`}>
+    <svg style={{minWidth:Math.max(1080,days.length*100)}} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Agent activity for ${period}, Romania time, ${data.total} CRM events. Each bar represents one dated five-minute interval. Empty dates and intervals remain visible.`}>
      <text x="8" y="14" fontSize="12">Units</text>
      {[0,1,2,3,4].map(i=>{const y=bottom-i*(bottom-top)/4;return <g key={i}><line x1={left} x2={width-20} y1={y} y2={y} stroke="#dce3ed"/><text x={left-10} y={y+4} textAnchor="end" fontSize="12">{i*step}</text></g>;})}
-     {data.bins.map((b,i)=>{let base=0;return <g key={b.time} tabIndex={0} role="graphics-symbol" aria-label={describe(b)} onMouseEnter={()=>setActive(i)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(i)} onBlur={()=>setActive(null)}>
+     {days.map(day=><g key={day.date} data-day={day.date}>
+      <line x1={left+day.start*barWidth} x2={left+day.start*barWidth} y1={top} y2={bottom} stroke="#94a3b8" strokeDasharray="3 3"/>
+      <text x={left+(day.start+day.length/2)*barWidth} y={bottom+47} textAnchor="middle" fontSize="12">{new Date(day.date+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',timeZone:'UTC'})}</text>
+      {day.activity===0&&<text x={left+(day.start+day.length/2)*barWidth} y={top+18} textAnchor="middle" fontSize="10" fill="#64748b">No activity</text>}
+     </g>)}
+     {data.bins.map((b,i)=>{let base=0;return <g key={b.startUtc||`${b.date}-${b.time}-${i}`} tabIndex={0} role="graphics-symbol" aria-label={describe(b)} onMouseEnter={()=>setActive(i)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(i)} onBlur={()=>setActive(null)}>
       <title>{describe(b)}</title>
-      <rect x={left+i*plot/216} y={top} width={plot/216} height={bottom-top} fill="transparent"/>
-      {series.map(s=>{const n=value(b,s.key),h=n/ceiling*(bottom-top);base+=n;return <rect key={s.key} data-series={s.key} x={left+i*plot/216+.4} y={bottom-base/ceiling*(bottom-top)} width={Math.max(1,plot/216-.8)} height={h} fill={s.color} stroke={active===i?'#64748b':'none'} strokeWidth="0.6"/>;})}
+      <rect x={left+i*barWidth} y={top} width={barWidth} height={bottom-top} fill="transparent"/>
+      {series.map(s=>{const n=value(b,s.key),h=n/ceiling*(bottom-top);base+=n;return n>0?<rect key={s.key} data-series={s.key} x={left+i*barWidth+barWidth*.1} y={bottom-base/ceiling*(bottom-top)} width={barWidth*.8} height={h} fill={s.color} stroke={active===i?'#64748b':'none'} strokeWidth="0.6"/>:null;})}
+      {(days.length===1?Number(b.time.slice(0,2))%3===0&&b.time.endsWith(':00'):b.time==='00:00'||b.time==='12:00')&&<text x={left+i*barWidth+2} y={bottom+20} textAnchor="start" fontSize="10">{b.time}</text>}
      </g>;})}
-     {Array.from({length:18},(_,i)=><text key={i} x={left+i*plot/18} y={bottom+23} textAnchor="middle" fontSize="12">{String(i+6).padStart(2,'0')}:00</text>)}
-     <text x={width-20} y={bottom+23} textAnchor="end" fontSize="12">23:59</text>
-     <text x={width/2} y={height-4} textAnchor="middle" fontSize="12">Time in Romania - 5-minute intervals</text>
+     <text x={width/2} y={height-4} textAnchor="middle" fontSize="12">Date and time in Romania - 5-minute intervals</text>
     </svg>
    </div>
   </>}
