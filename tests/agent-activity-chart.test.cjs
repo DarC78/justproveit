@@ -11,6 +11,14 @@ test('activity chart distinguishes missing data from a loaded zero-activity day'
  const render=data=>renderToStaticMarkup(React.createElement(mod.exports.default,{loading:false,data}));assert.match(render(undefined),/unavailable/);assert.match(render({date:'2026-11-19',bins:[],total:0}),/No recorded activity/);
 });
 
+test('heading, totals and accessible description reflect the loaded inclusive date range',()=>{
+ const html=renderToStaticMarkup(React.createElement(mod.exports.default,{loading:false,data:{date:'2026-11-29',fromDate:'2026-11-23',toDate:'2026-11-29',bins:[],total:12}}));
+ assert.match(html,/<h3>CRM activity and agent time - 2026-11-23 to 2026-11-29<\/h3>/);
+ assert.match(html,/12 CRM events between 06:00 and 23:59 across 2026-11-23 to 2026-11-29/);
+ assert.match(html,/aria-label="Agent activity for 2026-11-23 to 2026-11-29/);
+ assert.match(html,/Values add across all selected dates and agents/);
+});
+
 test('overlapping durations and CRM events retain four distinct colours and units in the same bar',()=>{
  const html=renderToStaticMarkup(React.createElement(mod.exports.default,{loading:false,data:{date:'2026-11-19',total:4,bins:[{time:'06:00',count:4,talkedMinutes:2.5,clericalMinutes:1,pauseMinutes:2}]}}));
  assert.match(html,/Talking 2.5 min; Clerical 1 min; Pause 2 min; CRM activity 4 events/);for(const color of ['#dc2626','#eab308','#111111','#1746a2'])assert.ok(html.includes('fill="'+color+'"'));for(const key of ['talkedMinutes','clericalMinutes','pauseMinutes','count'])assert.ok(html.includes('data-series="'+key+'"'));assert.ok(!html.includes('No recorded activity'));

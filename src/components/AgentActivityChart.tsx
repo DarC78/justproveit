@@ -12,15 +12,17 @@ export default function AgentActivityChart({data,loading}:{data?:AgentActivityHi
  const width=1200,height=300,left=62,top=24,bottom=252,plot=width-left-20;
  const selected=active===null?null:data?.bins[active];
  const durations=data?.bins.reduce((n,b)=>n+value(b,'talkedMinutes')+value(b,'clericalMinutes')+value(b,'pauseMinutes'),0)||0;
+ const fromDate=data?.fromDate||data?.date,toDate=data?.toDate||data?.date;
+ const period=fromDate&&toDate?(fromDate===toDate?fromDate:`${fromDate} to ${toDate}`):'Selected date range';
  return <section aria-label="CRM activity report" aria-busy={loading}>
-  <h3>CRM activity and agent time - {data?.date||'Date end'}</h3>
-  <p>Stacked five-minute intervals: 1 unit = 1 minute for talking, clerical and pause; 1 unit = 1 recorded CRM event for blue. Time can overlap CRM activity. Minutes add across selected agents. Timezone: Romania (Europe/Bucharest).</p>
+  <h3>CRM activity and agent time - {period}</h3>
+  <p>Stacked five-minute intervals: 1 unit = 1 minute for talking, clerical and pause; 1 unit = 1 recorded CRM event for blue. Time can overlap CRM activity. Values add across all selected dates and agents. Timezone: Romania (Europe/Bucharest).</p>
   <ul className="legend" aria-label="Chart legend">{series.map(s=><li key={s.key}><span style={{background:s.color}}/>{s.label} ({s.unit})</li>)}</ul>
   {loading?<p role="status">Loading activity...</p>:!data?<p role="status">CRM activity is unavailable for this report.</p>:<>
-   <p><strong>{data.total} CRM events between 06:00 and 23:59.</strong>{data.total===0&&durations===0?' No recorded activity in this period.':''} Presence heartbeats are excluded.</p>
+   <p><strong>{data.total} CRM events between 06:00 and 23:59 across {period}.</strong>{data.total===0&&durations===0?' No recorded activity in this period.':''} Presence heartbeats are excluded.</p>
    <p className="detail" aria-live="polite">{selected?describe(selected):'Hover over or focus a bar for minutes and CRM event counts.'}</p>
    <div className="chart-scroll">
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Agent activity on ${data.date}, Romania time, ${data.total} CRM events. Each bar covers five minutes; durations are minutes.`}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Agent activity for ${period}, Romania time, ${data.total} CRM events. Each bar aggregates the same five-minute interval across selected dates; durations are minutes.`}>
      <text x="8" y="14" fontSize="12">Units</text>
      {[0,1,2,3,4].map(i=>{const y=bottom-i*(bottom-top)/4;return <g key={i}><line x1={left} x2={width-20} y1={y} y2={y} stroke="#dce3ed"/><text x={left-10} y={y+4} textAnchor="end" fontSize="12">{i*step}</text></g>;})}
      {data.bins.map((b,i)=>{let base=0;return <g key={b.time} tabIndex={0} role="graphics-symbol" aria-label={describe(b)} onMouseEnter={()=>setActive(i)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(i)} onBlur={()=>setActive(null)}>
