@@ -162,3 +162,8 @@ copies and need separate protected recovery configuration/key for restoration;
 o off-host backup or external notification delivery is configured.
 
 Manual bank transfers: the shared per-lead action controls expose Confirm bank payment. The authenticated form loads existing purchases, requires service/amount/currency/payment date/reference/plan and explicit receipt verification, and closes after verified save. The paginated history displays bank transfers separately from Stripe. Client classification refreshes through the normal purchase read model; opening a service case remains manual. Backend contract: docs/systems/crm-manual-payments.md in LaunchingStack.
+
+
+## Royal Mail history entries (30 November 2026)
+
+CRM history includes a separate royal_mail event per tracking number from authenticated Royal Mail confirmations. Each row shows receipt time, tracking number and a clickable canonical Royal Mail tracking URL. Postage purchase does not confirm collection or delivery and does not advance stages. Existing held receipts can be displayed through a unique full-name/customer-email match, respecting any recorded service-file address; ambiguous names stay hidden. This read-only projection does not rematch notification records, release held messages or send anything. Entries participate in global history pagination.

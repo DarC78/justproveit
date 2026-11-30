@@ -396,7 +396,9 @@ export type CrmEmailBody = {subject:string;from:string;to:string[];text:string;h
 export type CrmStripeEvent = {kind:"stripe";id:string;atUtc:string;source:"proveit"|"justproveit";label:string;eventType:string;amount:number|null;currency:string|null;status:string|null;reference:string};
 export type SmsHistoryEvent={kind:"sms";id:string;atUtc:string|null;direction:"inbound"|"outbound";phone:string;author:string;text:string;source:"SMS";status:string;providerMessageId:string|null;errorMessage?:string|null};
 export type DocumentNoteEvent={kind:"note";id:string;atUtc:string;text:string;approximate:boolean;dateBasis:string;source:string};
-export type PhoneHistoryEvent = DocumentNoteEvent | ManualPaymentEvent | CrmStripeEvent | CrmEmailEvent | SmsHistoryEvent | {
+export type CrmRoyalMailEvent = {kind:"royal_mail";id:string;atUtc:string;trackingNumber:string;trackingUrl:string;evidence:"postage_purchased"};
+export type CrmEmailHistoryEvent = CrmEmailEvent | CrmRoyalMailEvent;
+export type PhoneHistoryEvent = CrmRoyalMailEvent | DocumentNoteEvent | ManualPaymentEvent | CrmStripeEvent | CrmEmailEvent | SmsHistoryEvent | {
   kind: "whatsapp"; id: string; atUtc: string | null; direction: "inbound" | "outbound";
   replyPicture?:{messageId:string;mimeType:string;name:string};gatewayMedia?:GatewayMedia;reaction?:GatewayReaction;attachment?:{mediaId:string;mimeType:string;name:string;kind:string}|null;image?: {mediaId:string;mimeType:string;name:string}|null; author: string; text: string; messageType: string; status: string; scheduledAtUtc?:string; source?: string; channel?:'mediatel'|'agents'; providerMessageId?: string; accountId?: string; errorCode?: string | null; errorMessage?: string | null;
 } | {
@@ -1484,7 +1486,7 @@ export async function getReplyPictureImage(token:string,messageId:string,signal?
  const r=await fetch(resolveUrl(CANONICAL_READ_API_BASE_URL,`${BASE_PATH}/whatsapp/reply-pictures/${encodeURIComponent(messageId)}`),{headers:authHeaders(token),cache:'no-store',signal});if(!r.ok)throw Error('Picture unavailable.');const blob=await r.blob();if(!['image/jpeg','image/png','application/pdf'].includes(blob.type)||blob.size>(blob.type==='application/pdf'?50:5)*1024*1024)throw Error('Picture unavailable.');return blob;
 }
 export function getCrmEmailHistory(token:string,kind:"contact"|"booking",id:string,cursor:string|null=null,signal?:AbortSignal){
- return fetchCanonicalCrmReadJson<{items:CrmEmailEvent[];nextCursor:string|null;systemArchivePending?:boolean}>(BASE_PATH+"/"+(kind==="contact"?"contacts":"scheduled-calls")+"/"+encodeURIComponent(id)+"/emails"+(cursor?"?cursor="+encodeURIComponent(cursor):""),{headers:authHeaders(token),cache:"no-store",signal});
+ return fetchCanonicalCrmReadJson<{items:CrmEmailHistoryEvent[];nextCursor:string|null;systemArchivePending?:boolean}>(BASE_PATH+"/"+(kind==="contact"?"contacts":"scheduled-calls")+"/"+encodeURIComponent(id)+"/emails"+(cursor?"?cursor="+encodeURIComponent(cursor):""),{headers:authHeaders(token),cache:"no-store",signal});
 }
 export function getCrmEmailBody(token:string,kind:"contact"|"booking",id:string,messageId:string){
  return fetchCanonicalCrmReadJson<CrmEmailBody>(BASE_PATH+"/"+(kind==="contact"?"contacts":"scheduled-calls")+"/"+encodeURIComponent(id)+"/emails/"+encodeURIComponent(messageId.replace(/^email:/,"")),{headers:authHeaders(token),cache:"no-store"});
