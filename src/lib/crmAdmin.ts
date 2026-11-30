@@ -396,7 +396,7 @@ export type CrmEmailBody = {subject:string;from:string;to:string[];text:string;h
 export type CrmStripeEvent = {kind:"stripe";id:string;atUtc:string;source:"proveit"|"justproveit";label:string;eventType:string;amount:number|null;currency:string|null;status:string|null;reference:string};
 export type SmsHistoryEvent={kind:"sms";id:string;atUtc:string|null;direction:"inbound"|"outbound";phone:string;author:string;text:string;source:"SMS";status:string;providerMessageId:string|null;errorMessage?:string|null};
 export type DocumentNoteEvent={kind:"note";id:string;atUtc:string;text:string;approximate:boolean;dateBasis:string;source:string};
-export type CrmRoyalMailEvent = {kind:"royal_mail";id:string;atUtc:string;trackingNumber:string;trackingUrl:string;evidence:"postage_purchased"};
+export type CrmRoyalMailEvent = {kind:"royal_mail";id:string;atUtc:string;trackingNumber:string;trackingUrl:string;evidence:"postage_purchased"|"delivery_confirmed";deliveryStatus?:string;lastTrackingCheckAtUtc?:string|null;trackingConnectionState?:"awaiting_connection"|"connected"|"paused"};
 export type CrmEmailHistoryEvent = CrmEmailEvent | CrmRoyalMailEvent;
 export type PhoneHistoryEvent = CrmRoyalMailEvent | DocumentNoteEvent | ManualPaymentEvent | CrmStripeEvent | CrmEmailEvent | SmsHistoryEvent | {
   kind: "whatsapp"; id: string; atUtc: string | null; direction: "inbound" | "outbound";

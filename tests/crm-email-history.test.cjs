@@ -11,3 +11,12 @@ test('email subjects merge chronologically, bodies load only on expansion, HTML 
   await React.act(async()=>button.click());assert.equal(document.querySelector('iframe'),null);await React.act(async()=>button.click());assert.equal(bodyReads,1);
  }finally{await React.act(async()=>root.unmount());dom.window.close();delete global.window;delete global.document;}
 });
+
+test('Royal Mail delivery is separate from postage and missing API access is visible',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test'});global.window=dom.window;global.document=dom.window.document;global.IS_REACT_ACT_ENVIRONMENT=true;
+ const mod={exports:{}};new Function('require','module','exports',compile('src/components/PhoneHistoryModal.tsx'))(name=>['./MediatelMessageAttachment','./WhatsAppDayDownload','./GatewayMessageMedia'].includes(name)||/(?:WhatsApp|Sms)ReplyComposer/.test(name)?{__esModule:true,default:()=>null}:name==='@/lib/crmAdmin'?{}:require(name),mod,mod.exports);
+ const root=createRoot(document.getElementById('root')),base={kind:'royal_mail',trackingNumber:'AA123456789GB',trackingUrl:'https://www.royalmail.com/track-your-item#/tracking-results/AA123456789GB'};
+ try{await React.act(async()=>root.render(React.createElement(mod.exports.PhoneHistoryTimeline,{paged:true,events:[{...base,id:'purchase',atUtc:'2026-11-30T12:00:00Z',evidence:'postage_purchased',trackingConnectionState:'awaiting_connection'},{...base,id:'delivered',atUtc:'2026-12-02T10:42:00Z',evidence:'delivery_confirmed'}]})));
+ const rows=[...document.querySelectorAll('ol>li')];assert.equal(rows.length,2);assert.match(rows[0].textContent,/Royal Mail confirmed delivery/);assert.match(rows[1].textContent,/awaiting a Royal Mail connection/);assert.equal(rows[0].querySelector('a').href,base.trackingUrl);assert.equal(rows[0].querySelector('time').dateTime,'2026-12-02T10:42:00Z');assert.equal(document.querySelector('input[type=checkbox]'),null);
+ }finally{await React.act(async()=>root.unmount());dom.window.close();delete global.window;delete global.document;}
+});
