@@ -185,3 +185,7 @@ Checks update only `RoyalMailNotifications.DataJson.deliveryTracking`, preservin
 CRM history retains the original postage event and tracking link, shows the latest check status/time, and adds Royal Mail confirmed delivery separately. Manual postal confirmations and service stages are not automatically changed. No client messages are sent by this worker. The authenticated Royal Mail status endpoint includes a safe `tracking` connection state without credentials.
 
 Activation prerequisite: obtain business Tracking API approval through https://developer.royalmail.net/start, register the application and configure its approved credentials/terms acceptance securely. Verify a real response and the account quota before enabling the timer.
+
+### Resend delivery history (1 December 2026)
+
+The shared phone/email history shows each system email recipient, provider-confirmed delivery status and expandable Resend event timeline, including bounces and separate resend receipts. Acceptance is not delivery; delivery is recipient-server acceptance. See the CRM email history contract for matching, event chronology and access rules. These events do not advance manual service stages or trigger messages.

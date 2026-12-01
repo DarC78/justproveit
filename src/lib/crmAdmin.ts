@@ -391,7 +391,8 @@ export type CallTranscription = {
   recordingId: number; status: string; summary: string | null; transcript: string | null;
   errorCode?: string | null; updatedAtUtc?: string | null;
 };
-export type CrmEmailEvent = {kind:"email";id:string;atUtc:string|null;direction:"inbound"|"outbound";subject:string;from:string;mailbox:string};
+export type CrmEmailDelivery = {provider:"resend";providerMessageId:string;status:string;events:{id:string;eventType:string;atUtc:string;detail?:string}[]};
+export type CrmEmailEvent = {kind:"email";id:string;atUtc:string|null;direction:"inbound"|"outbound";subject:string;from:string;mailbox:string;to?:string[];delivery?:CrmEmailDelivery};
 export type CrmEmailBody = {subject:string;from:string;to:string[];text:string;html:string};
 export type CrmStripeEvent = {kind:"stripe";id:string;atUtc:string;source:"proveit"|"justproveit";label:string;eventType:string;amount:number|null;currency:string|null;status:string|null;reference:string};
 export type SmsHistoryEvent={kind:"sms";id:string;atUtc:string|null;direction:"inbound"|"outbound";phone:string;author:string;text:string;source:"SMS";status:string;providerMessageId:string|null;errorMessage?:string|null};
