@@ -1492,7 +1492,7 @@ export function getCrmEmailHistory(token:string,kind:"contact"|"booking",id:stri
 export function getCrmEmailBody(token:string,kind:"contact"|"booking",id:string,messageId:string){
  return fetchCanonicalCrmReadJson<CrmEmailBody>(BASE_PATH+"/"+(kind==="contact"?"contacts":"scheduled-calls")+"/"+encodeURIComponent(id)+"/emails/"+encodeURIComponent(messageId.replace(/^email:/,"")),{headers:authHeaders(token),cache:"no-store"});
 }
-export function getCrmEmailConnections(token:string){return fetchCanonicalCrmReadJson<{mailboxes:{mailbox:string;Connected?:number;LastSyncAtUtc?:string|null;LastError?:string|null;BackfillComplete?:boolean}[];redirectUri:string}>(BASE_PATH+"/email-connections",{headers:authHeaders(token),cache:"no-store"});}
+export function getCrmEmailConnections(token:string){return fetchCanonicalCrmReadJson<{sentCopy?:"ready"|"reconnect";sentCopyIssues?:{review:number};mailboxes:{mailbox:string;Connected?:number;LastSyncAtUtc?:string|null;LastError?:string|null;BackfillComplete?:boolean}[];redirectUri:string}>(BASE_PATH+"/email-connections",{headers:authHeaders(token),cache:"no-store"});}
 export function connectCrmEmail(token:string,mailbox:string){return fetchCanonicalCrmReadJson<{url:string}>(BASE_PATH+"/email-connections/connect",{method:"POST",headers:authHeaders(token),body:JSON.stringify({mailbox})});}
 
 export function getCrmStripeHistory(token:string,kind:"contact"|"booking",id:string,cursor:string|null=null,signal?:AbortSignal){
