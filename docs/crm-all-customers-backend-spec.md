@@ -189,3 +189,14 @@ Activation prerequisite: obtain business Tracking API approval through https://d
 ### Resend delivery history (1 December 2026)
 
 The shared phone/email history shows each system email recipient, provider-confirmed delivery status and expandable Resend event timeline, including bounces and separate resend receipts. Acceptance is not delivery; delivery is recipient-server acceptance. See the CRM email history contract for matching, event chronology and access rules. These events do not advance manual service stages or trigger messages.
+
+
+## Official institutional email (1 December 2026)
+
+The shared CRM actions offer **Trimite Email Oficial** only after server-side confirmation of a tenant-owned purchase in wix.ozClients; a manually assigned client label alone does not qualify. Customer rows without a canonical contact use the existing customer-note identity resolver; opening the composer creates no identity. CRM access permission is required for GET and POST, and eligibility is rechecked on send.
+
+The composer loads PI_COVASNA_FIRST_EMAIL with the client's name, an editable suggested subject and body. To is entered manually; CC defaults to the customer's saved email and can be edited/removed. A saved customer email is required. The October CFN901/IPC statements remain editable template text for the agent to verify, not automatically inferred facts. One attachment up to 10 MiB is accepted as base64 with strict size/name validation. The agent explicitly confirms recipients, text and attachment before sending.
+
+Authenticated endpoints: GET/POST /justproveit/admin/crm/{contacts|customers}/{id}/official-email. POST takes requestId, confirmed=true, to, cc, subject, text and attachments [{filename,content}]. Delivery uses only the tenant's configured Resend sender through the durable direct-email claim; attachment identity and the client/actor association are bound to that request. Known failures and uncertain outcomes do not silently resend. A replay returns the persisted provider receipt. UI locks the payload after submission and uses the same request for receipt/history verification.
+
+Acceptance is reported as accepted, never delivered. The full message, actual To/CC, attachment names and actor are archived in CRM email history; a server-only client association preserves visibility if CC is removed without listing the client as an actual recipient. Resend event history uses the stored actual recipients. If archival fails after provider acceptance, the UI reports acceptance and offers safe receipt/history verification, not a new send. Attachment bytes are sent to Resend, not retained as a new downloadable CRM document. No service stage advances and no email is sent merely by deploying this feature.
