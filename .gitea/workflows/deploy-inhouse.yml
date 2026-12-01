@@ -26,7 +26,7 @@ jobs:
       - run: npm ci --prefix api --ignore-scripts
       - run: node --test tests/proveit-email-links.test.mjs tests/bani-uk-ai-onboarding.test.cjs tests/bani-fulfillment-ledger.test.cjs
       - run: npm run build
-      - run: apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1 update -qq && apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1 install -y --no-install-recommends nginx
+      - run: bash infrastructure/gitea/install-routing-test-deps.sh
       - run: node infrastructure/inhouse/prepare-routing.mjs
       - run: node infrastructure/inhouse/routing.integration.mjs
       - run: python3 -m py_compile infrastructure/inhouse/pull-site.py infrastructure/inhouse/install-routing.py
