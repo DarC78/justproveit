@@ -44,7 +44,7 @@ jobs:
       - name: Verify internal API hosting and preserved email guards
         run: |
           node --test tests/proveit-email-links.test.mjs tests/bani-uk-ai-onboarding.test.cjs tests/bani-fulfillment-ledger.test.cjs
-          apt-get update -qq && apt-get install -y --no-install-recommends nginx
+          bash infrastructure/gitea/install-routing-test-deps.sh
           node infrastructure/inhouse/prepare-routing.mjs
           node infrastructure/inhouse/routing.integration.mjs
           python3 -m py_compile infrastructure/inhouse/pull-site.py infrastructure/inhouse/install-routing.py
