@@ -1,15 +1,15 @@
 import {FormEvent,useEffect,useRef,useState} from 'react';
 import {API_BASE_URL} from '@/lib/auth';
-type Template={id:string;subject:string;text:string};
+type Template={id:string;to?:string;subject:string;text:string};
 type Attachment={filename:string;content:string};
 export default function OfficialEmail({token,id,kind='contact',disabled,onSaved}:{token:string;id:string;kind?:'contact'|'customer';disabled?:boolean;onSaved?:()=>void}){
- const [data,setData]=useState<{name:string;cc:string;templates:Template[];attachmentLimit:number}|null>(null),[open,setOpen]=useState(false),[to,setTo]=useState(''),[cc,setCc]=useState(''),[subject,setSubject]=useState(''),[text,setText]=useState(''),[template,setTemplate]=useState(''),[attachment,setAttachment]=useState<Attachment|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[reading,setReading]=useState(false),[locked,setLocked]=useState(false),[historyPending,setHistoryPending]=useState(false);
+ const [data,setData]=useState<{from?:string;name:string;cc:string;templates:Template[];attachmentLimit:number}|null>(null),[open,setOpen]=useState(false),[to,setTo]=useState(''),[cc,setCc]=useState(''),[subject,setSubject]=useState(''),[text,setText]=useState(''),[template,setTemplate]=useState(''),[attachment,setAttachment]=useState<Attachment|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[reading,setReading]=useState(false),[locked,setLocked]=useState(false),[historyPending,setHistoryPending]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),busy=useRef(false),request=useRef('');
  const base=process.env.NEXT_PUBLIC_JPI_CRM_READ_API_BASE_URL||API_BASE_URL,url=`${base.replace(/\/+$/,'')}/justproveit/admin/crm/${kind==='customer'?'customers':'contacts'}/${encodeURIComponent(id)}/official-email`;
  useEffect(()=>{const abort=new AbortController();setData(null);setOpen(false);void fetch(url,{headers:{Authorization:`Bearer ${token}`},cache:'no-store',signal:abort.signal}).then(async r=>{if(r.ok){const v=await r.json();if(v.eligible&&Array.isArray(v.templates))setData(v);}}).catch(()=>{});return()=>abort.abort();},[url,token]);
  useEffect(()=>{if(open)dialog.current?.showModal();},[open]);
  function edit(){setConfirmed(false);setError('');request.current=crypto.randomUUID();}
- function choose(t:Template){setTemplate(t.id);setSubject(t.subject);setText(t.text);edit();}
+ function choose(t:Template){setTemplate(t.id);setTo(t.to||'');setSubject(t.subject);setText(t.text);edit();}
  function start(){if(!data)return;if(locked){setOpen(true);return;}setTo('');setCc(data.cc);setAttachment(null);setNotice('');setLocked(false);setHistoryPending(false);choose(data.templates[0]);setOpen(true);}
  async function file(file:File|undefined){edit();setAttachment(null);if(!file)return;if(file.size>data!.attachmentLimit){setError('Fișierul depășește limita de 10 MB.');return;}setReading(true);try{const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));setAttachment({filename:file.name,content:btoa(binary)});}catch{setError('Fișierul nu a putut fi citit.');}finally{setReading(false);}}
  async function send(e:FormEvent){e.preventDefault();if(busy.current||reading||(!historyPending&&!locked&&!confirmed))return;busy.current=true;setSaving(true);setLocked(true);setError('');
@@ -19,7 +19,7 @@ export default function OfficialEmail({token,id,kind='contact',disabled,onSaved}
  }
  if(!data)return null;
  return <><button type="button" disabled={disabled} onClick={start}>Trimite Email Oficial</button>{open&&<dialog ref={dialog} aria-label="Trimite Email Oficial" onCancel={e=>{if(saving||reading)e.preventDefault();else setOpen(false);}}><form onSubmit={send}>
- <h3>Trimite Email Oficial</h3><p>{data.name}</p><p>Trimitere prin Resend, de la expeditorul configurat al platformei.</p>
+ <h3>Trimite Email Oficial</h3><p>{data.name}</p><p>Expeditor: {data.from||'adriandefta@proveitweb.co.uk'} · Trimitere prin Resend.</p>
  <fieldset disabled={saving||locked||reading}><label>Template<select value={template} onChange={e=>{const t=data.templates.find(t=>t.id===e.target.value);if(t)choose(t);}}>{data.templates.map(t=><option key={t.id} value={t.id}>{t.id}</option>)}</select></label>
  <label>Către (emailul instituției)<input required type="text" value={to} onChange={e=>{setTo(e.target.value);edit();}} placeholder="Introduceți destinatarul"/></label>
  <label>CC (opțional, poate fi șters)<input type="text" value={cc} onChange={e=>{setCc(e.target.value);edit();}}/></label>
