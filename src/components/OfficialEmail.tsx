@@ -1,6 +1,6 @@
 import {FormEvent,useEffect,useRef,useState} from 'react';
 import {API_BASE_URL} from '@/lib/auth';
-type Template={id:string;to?:string;subject:string;text:string};
+type Template={id:string;to?:string;guidance?:string;subject:string;text:string};
 type Attachment={filename:string;content:string};
 export default function OfficialEmail({token,id,kind='contact',disabled,onSaved}:{token:string;id:string;kind?:'contact'|'customer';disabled?:boolean;onSaved?:()=>void}){
  const [data,setData]=useState<{from?:string;name:string;cc:string;templates:Template[];attachmentLimit:number}|null>(null),[open,setOpen]=useState(false),[to,setTo]=useState(''),[cc,setCc]=useState(''),[subject,setSubject]=useState(''),[text,setText]=useState(''),[template,setTemplate]=useState(''),[attachment,setAttachment]=useState<Attachment|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[reading,setReading]=useState(false),[locked,setLocked]=useState(false),[historyPending,setHistoryPending]=useState(false);
@@ -26,7 +26,7 @@ export default function OfficialEmail({token,id,kind='contact',disabled,onSaved}
  <label>Subiect<input required maxLength={300} value={subject} onChange={e=>{setSubject(e.target.value);edit();}}/></label>
  <label>Mesaj<textarea required rows={15} maxLength={50000} value={text} onChange={e=>{setText(e.target.value);edit();}}/></label>
  <label>Atașează un fișier (maximum 10 MB)<input type="file" onChange={e=>void file(e.target.files?.[0])}/></label>{attachment&&<p>{attachment.filename} <button type="button" onClick={()=>{setAttachment(null);edit();}}>Elimină atașamentul</button></p>}
- <p>{template==='PRIVATE_PENSION_LOA_NEST'?'Completați Mr/Mrs, NINO, data nașterii, adresa și lista angajatorilor. Verificați mențiunea apelului de astăzi și atașați scrisoarea de autoritate semnată înainte de trimitere.':'Verificați luna depunerii CFN901 și confirmarea IPC din template pentru acest client înainte de trimitere.'}</p>
+ <p>{data.templates.find(t=>t.id===template)?.guidance||(template==='PRIVATE_PENSION_LOA_NEST'?'Completați Mr/Mrs, NINO, data nașterii, adresa și lista angajatorilor. Verificați mențiunea apelului de astăzi și atașați scrisoarea de autoritate semnată înainte de trimitere.':'Verificați luna depunerii CFN901 și confirmarea IPC din template pentru acest client înainte de trimitere.')}</p>
  <label className="confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Am verificat destinatarii, datele clientului, mesajul și atașamentul.</label></fieldset>
  {!data.cc&&<p role="alert">Lead-ul nu are adresă de email în CRM. Adăugați-o înainte de trimitere.</p>}{error&&<p role="alert">{error} {locked&&'Câmpurile rămân blocate pentru a preveni o trimitere duplicată.'}</p>}{notice&&<p role="status">{notice}</p>}
  {notice&&!historyPending&&<button type="button" disabled={saving} onClick={()=>{setLocked(false);setConfirmed(false);setNotice('');setOpen(false);}}>Compune alt email</button>}
