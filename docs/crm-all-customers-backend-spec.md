@@ -217,3 +217,7 @@ Each original EmailLogs receipt stores gmailSentCopy state without changing its 
 ### NEST official email template (3 December 2026)
 
 The server-provided selector also offers PRIVATE_PENSION_LOA_NEST, addressed to support@nestpensions.org.uk. Client name and editable CC default from the selected client. Agents complete title, NINO, DOB, address and employer placeholders and verify the call statement. Template-specific guidance replaces the Covasna checklist. The existing one-file/10 MiB attachment, explicit review, fixed adriandefta@proveitweb.co.uk Resend sender, duplicate protection, CRM history and asynchronous Gmail Sent archive apply. No send is triggered on template selection or deployment.
+
+### Employment certificates official email (3 December 2026)
+
+PI_ADEVERINTA_VECHIME leaves To empty for manual entry, retains the editable saved-contact CC, and fills the CRM name in the introduction and identity list. The subject and Romanian letter are the user-provided employment, income and working-conditions request. Company, CNP, dates, role and department remain editable placeholders. The supplied Hunedoara archive paragraph is retained and flagged for review in optional template.guidance, which the composer displays before its legacy template hints. Sender, Resend-only delivery, attachment, CRM history and Gmail Sent archival use the existing reviewed official-email flow. Template selection and deployment send nothing.
