@@ -193,7 +193,7 @@ The shared phone/email history shows each system email recipient, provider-confi
 
 ## Official institutional email (1 December 2026)
 
-The shared CRM actions offer **Trimite Email Oficial** only after server-side confirmation of a tenant-owned purchase in wix.ozClients; a manually assigned client label alone does not qualify. Customer rows without a canonical contact use the existing customer-note identity resolver; opening the composer creates no identity. CRM access permission is required for GET and POST, and eligibility is rechecked on send.
+The shared CRM actions offer **Trimite Email Oficial** for every tenant-owned, non-merged CRM contact/lead, including All leads CRM, without requiring a purchase or client status. Phone-only leads can open the composer; a saved email is still required before sending so CRM email history remains associated with the lead. Customer rows without a canonical contact use the existing customer-note identity resolver; opening the composer creates no identity. CRM access permission is required for GET and POST, and eligibility is rechecked on send.
 
 The composer loads PI_COVASNA_FIRST_EMAIL with the client's name, an editable suggested subject and body. To is entered manually; CC defaults to the customer's saved email and can be edited/removed. A saved customer email is required. The October CFN901/IPC statements remain editable template text for the agent to verify, not automatically inferred facts. One attachment up to 10 MiB is accepted as base64 with strict size/name validation. The agent explicitly confirms recipients, text and attachment before sending.
 
