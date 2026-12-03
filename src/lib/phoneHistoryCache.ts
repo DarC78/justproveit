@@ -1,6 +1,9 @@
 const cached=new Map<string,{value:unknown;expires:number}>();
 const pending=new Map<string,Promise<unknown>>();
 const ttl=15000,limit=200;
+export function invalidatePhoneHistories(token:string){
+ for(const map of [cached,pending])for(const key of map.keys())if(key.startsWith(token+':'))map.delete(key);
+}
 export function readPhoneHistoryCached<T>(token:string,key:string,load:()=>Promise<T>,fresh=false):Promise<T>{
  const scoped=`${token}:${key.toLowerCase()}`,entry=cached.get(scoped);
  if(!fresh&&entry&&entry.expires>Date.now())return Promise.resolve(entry.value as T);

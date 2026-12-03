@@ -401,6 +401,7 @@ export type CrmRoyalMailEvent = {kind:"royal_mail";id:string;atUtc:string;tracki
 export type CrmEmailHistoryEvent = CrmEmailEvent | CrmRoyalMailEvent;
 export type PhoneHistoryEvent = CrmRoyalMailEvent | DocumentNoteEvent | ManualPaymentEvent | CrmStripeEvent | CrmEmailEvent | SmsHistoryEvent | {
   kind: "whatsapp"; id: string; atUtc: string | null; direction: "inbound" | "outbound";
+  scheduledReplyId?:string;scheduledReplyContactId?:string;canCancelScheduledReply?:boolean;cancelledAtUtc?:string|null;cancelledBy?:string|null;
   replyPicture?:{messageId:string;mimeType:string;name:string};gatewayMedia?:GatewayMedia;reaction?:GatewayReaction;attachment?:{mediaId:string;mimeType:string;name:string;kind:string}|null;image?: {mediaId:string;mimeType:string;name:string}|null; author: string; text: string; messageType: string; status: string; scheduledAtUtc?:string; source?: string; channel?:'mediatel'|'agents'; providerMessageId?: string; accountId?: string; errorCode?: string | null; errorMessage?: string | null;
 } | {
   kind: "call"; id: string; atUtc: string | null; endedAtUtc: string | null;
