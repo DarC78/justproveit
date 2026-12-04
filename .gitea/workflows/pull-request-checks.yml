@@ -23,7 +23,7 @@ jobs:
       - run: npm ci --prefix api --ignore-scripts
       - name: Test frontend
         run: |
-          node --test tests/new-clients-sales.test.cjs
+          node --test tests/new-clients-sales.test.cjs tests/sales-contact-review.test.cjs
           node --test tests/google-purchase-confirmation.test.cjs tests/google-advertising-handoff.test.cjs
           npm run test:crm-lead-search
           node --test tests/crm-agent-telemetry.test.cjs tests/agent-report-productivity.test.cjs tests/agent-activity-chart.test.cjs
