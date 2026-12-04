@@ -3,6 +3,14 @@ import { API_BASE_URL, fetchJson } from "@/lib/auth";
 import {readPhoneHistoryCached,warmPhoneHistories} from './phoneHistoryCache';
 
 const BASE_PATH = "/justproveit/admin/crm";
+export type NewClientCall={callId:string;agentId:number;agent:string;atUtc:string;talkSeconds:number;callCode:number;callCodeLabel:string|null};
+export type NewClientPayment={id:string;atUtc:string;amountMinor:number|null;currency:string|null;kind:string;reference:string|null;service:string|null};
+export type NewClientSale={id:string;contactId:string|null;name:string|null;email:string|null;phone:string|null;leadAtUtc:string|null;clientAtUtc:string;conversion:NewClientPayment;payments:NewClientPayment[];windowStartUtc:string;windowEndUtc:string;identityWarning:string|null;callStatus:'available'|'unavailable'|'unmatched';totalTalkSeconds:number|null;agents:{id:number;name:string;talkSeconds:number;callCount:number}[];calls:NewClientCall[]};
+export type NewClientsSalesResponse={clients:NewClientSale[];total:number;limit:number;offset:number;window:string;asOfUtc:string;callSource:string};
+export function listNewClientsSales(token:string,filters:Record<string,string>){
+ const query=new URLSearchParams(Object.entries(filters).filter(([,v])=>v!==''));
+ return fetchCanonicalCrmReadJson<NewClientsSalesResponse>(`${BASE_PATH}/sales/new-clients?${query}`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'});
+}
 const CANONICAL_READ_API_BASE_URL =
   process.env.NEXT_PUBLIC_JPI_CRM_READ_API_BASE_URL ??
   process.env.VITE_JPI_CRM_READ_API_BASE_URL ??

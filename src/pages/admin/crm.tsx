@@ -1,4 +1,5 @@
 import AccountancyPanel from '@/components/AccountancyPanel';
+import NewClientsSales from '@/components/NewClientsSales';
 import AgentActivityChart from "@/components/AgentActivityChart";
 import AgentCrmMetrics from '@/components/AgentCrmMetrics';
 import type {AgentCrmProductivity} from '@/lib/crmAdmin';
@@ -1251,7 +1252,7 @@ export default function AdminCrmPage() {
               {activeTab === "InboundContacts" ? <AllWhatsAppMessagesPanel key={user?.id} token={token} /> : null}
 
               {activeTab === "sales" ? (
-                <SalesPanel token={token} onError={setErrorMessage} />
+                <NewClientsSales token={token} onError={setErrorMessage} />
               ) : null}
 
               {activeTab === "all" ? <AllLeadsView token={token} /> : null}
