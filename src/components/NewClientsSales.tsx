@@ -1,6 +1,7 @@
 import {FormEvent,useCallback,useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/router';
 import {listNewClientsSales,NewClientsSalesResponse,NewClientPayment} from '@/lib/crmAdmin';
+import SalesContactReview from './SalesContactReview';
 
 export const talkMinutes=(seconds:number|null)=>seconds===null?'Indisponibil':`${(seconds/60).toLocaleString('ro-RO',{maximumFractionDigits:1})} min`;
 const date=(value:string|null)=>value?new Date(value).toLocaleString('ro-RO',{timeZone:'Europe/London',dateStyle:'short',timeStyle:'short'}):'Necunoscut';
@@ -35,7 +36,7 @@ export default function NewClientsSales({token,onError}:{token:string;onError:(m
    <p className="text-sm">{data.total} clienți · actualizat {date(data.asOfUtc)} · {data.window==='latest'?'ultimele 30 zile până azi':'30 zile înainte de prima conversie'}</p>
    <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b bg-slate-50">{['Client','Lead din','Client din / prima plată','Conversație 30 zile','Agenți','Apeluri și plăți'].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>
     {data.clients.map(c=><tr key={c.id} className="border-b align-top">
-     <td className="p-3"><strong>{c.name||'Nume necunoscut'}</strong><div>{c.email||'Fără email'}</div><div>{c.phone||'Fără telefon'}</div></td>
+     <td className="p-3"><strong>{c.name||'Nume necunoscut'}</strong><div>{c.email||'Fără email'}</div><div>{c.phone||'Fără telefon'}</div><SalesContactReview token={token} clientId={c.id} onChanged={()=>void load()}/></td>
      <td className="p-3 whitespace-nowrap">{date(c.leadAtUtc)}</td>
      <td className="p-3"><div>{date(c.clientAtUtc)}</div><div>{kind(c.conversion)} · {money(c.conversion)}</div>{c.conversion.service&&<div>{c.conversion.service}</div>}</td>
      <td className="p-3"><strong>{talkMinutes(c.totalTalkSeconds)}</strong><div>{c.callStatus==='available'?`${new Set(c.calls.map(call=>call.callId)).size} apeluri`:c.callStatus==='unavailable'?'Dialler indisponibil — reîncărcați':'Telefon lipsă sau asociere ambiguă'}</div>{c.identityWarning&&<p className="text-amber-800">Unele numere lipsesc sau sunt comune mai multor contacte. Apelurile ambigue nu sunt atribuite.</p>}</td>
