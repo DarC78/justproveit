@@ -4,7 +4,7 @@ import {listNewClientsSales,NewClientsSalesResponse,NewClientPayment} from '@/li
 
 export const talkMinutes=(seconds:number|null)=>seconds===null?'Indisponibil':`${(seconds/60).toLocaleString('ro-RO',{maximumFractionDigits:1})} min`;
 const date=(value:string|null)=>value?new Date(value).toLocaleString('ro-RO',{timeZone:'Europe/London',dateStyle:'short',timeStyle:'short'}):'Necunoscut';
-const money=(p:NewClientPayment)=>p.amountMinor===null?'Fără plată la crearea abonamentului':`${(p.amountMinor/100).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})} ${p.currency||'(monedă necunoscută)'}`;
+const money=(p:NewClientPayment)=>p.amountMinor===null?'Sumă neînregistrată în acest eveniment':`${(p.amountMinor/100).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})} ${p.currency||'(monedă necunoscută)'}`;
 const kind=(p:NewClientPayment)=>p.kind==='subscription'?'Abonament':p.kind==='manual-payment'?'Plată manuală':'Plată unică';
 const initial={name:'',email:'',phone:'',from:'',to:'',window:'latest',limit:'25'};
 
