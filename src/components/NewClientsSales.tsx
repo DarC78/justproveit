@@ -6,7 +6,7 @@ export const talkMinutes=(seconds:number|null)=>seconds===null?'Indisponibil':`$
 const date=(value:string|null)=>value?new Date(value).toLocaleString('ro-RO',{timeZone:'Europe/London',dateStyle:'short',timeStyle:'short'}):'Necunoscut';
 const money=(p:NewClientPayment)=>p.amountMinor===null?'Sumă neînregistrată în acest eveniment':`${(p.amountMinor/100).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})} ${p.currency||'(monedă necunoscută)'}`;
 const kind=(p:NewClientPayment)=>p.kind==='subscription'?'Abonament':p.kind==='manual-payment'?'Plată manuală':'Plată unică';
-const initial={name:'',email:'',phone:'',from:'',to:'',window:'latest',limit:'25'};
+const initial={name:'',email:'',phone:'',from:'',to:'',window:'before-client',limit:'25'};
 
 export default function NewClientsSales({token,onError}:{token:string;onError:(message:string)=>void}){
  const router=useRouter(),[form,setForm]=useState(initial),[query,setQuery]=useState({...initial,offset:'0'}),[data,setData]=useState<NewClientsSalesResponse|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState('');

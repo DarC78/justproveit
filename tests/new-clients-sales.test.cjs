@@ -9,10 +9,10 @@ test('new-client view renders agent talk and calls, pages clients, switches wind
  const root=createRoot(document.getElementById('root')),click=async label=>React.act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent===label).click());
  try{
   await React.act(async()=>root.render(React.createElement(mod.exports.default,{token:'token',onError:()=>{}})));
-  assert.equal(requests[0].token,'token');assert.equal(requests[0].query.window,'latest');assert.match(document.body.textContent,/Synthetic Client/);assert.match(document.body.textContent,/Daniel: 2,5 min/);assert.match(document.body.textContent,/CALLBACK \/ 123/);assert.match(document.body.textContent,/50,00 GBP/);
+  assert.equal(requests[0].token,'token');assert.equal(requests[0].query.window,'before-client');assert.match(document.body.textContent,/Synthetic Client/);assert.match(document.body.textContent,/Daniel: 2,5 min/);assert.match(document.body.textContent,/CALLBACK \/ 123/);assert.match(document.body.textContent,/50,00 GBP/);
   await click('Următor');assert.equal(requests.at(-1).query.offset,'25');await click('Anterior');assert.equal(requests.at(-1).query.offset,'0');
-  const select=[...document.querySelectorAll('select')].find(s=>s.value==='latest');await React.act(async()=>{select.value='before-client';select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
-  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(requests.at(-1).query.window,'before-client');assert.match(document.body.textContent,/30 zile înainte de prima conversie/);
+  const select=[...document.querySelectorAll('select')].find(s=>s.value==='before-client');await React.act(async()=>{select.value='latest';select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
+  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(requests.at(-1).query.window,'latest');assert.match(document.body.textContent,/ultimele 30 zile până azi/);
   fail=true;await click('Reîncarcă');assert.match(document.querySelector('[role=alert]').textContent,/Report unavailable/);assert.equal(document.querySelector('table'),null);
  }finally{await React.act(async()=>root.unmount());dom.window.close();}
 });
