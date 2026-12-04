@@ -14,7 +14,8 @@ export default function NewClientsSales({token,onError}:{token:string;onError:(m
  const load=useCallback(async()=>{const seq=++request.current;setLoading(true);setError('');try{const response=await listNewClientsSales(token,query);if(seq!==request.current)return;setData(response);errorCallback.current('');}catch(e){if(seq!==request.current)return;const message=e instanceof Error?e.message:'Nu am putut încărca clienții.';setError(message);errorCallback.current(message);}finally{if(seq===request.current)setLoading(false);}},[token,query]);
  useEffect(()=>{void load();return()=>{request.current++;};},[load]);
  // Payment webhooks can arrive just after a successful checkout returns to the CRM.
- const checkout=Object.keys(router.query).some(k=>/checkout|payment|session_id/i.test(k));
+ const queryValue=(key:string)=>{const value=router.query[key];return Array.isArray(value)?value[0]:value;};
+ const checkout=['checkout','payment','sale'].some(k=>queryValue(k)==='success')||Boolean(queryValue('session_id'));
  useEffect(()=>{if(!checkout)return;let attempts=0;const timer=window.setInterval(()=>{if(++attempts>=10)window.clearInterval(timer);void load();},12000);return()=>window.clearInterval(timer);},[checkout,load]);
  function submit(e:FormEvent){e.preventDefault();setData(null);setQuery({...form,offset:'0'});}
  const field=(key:keyof typeof initial,label:string,type='text')=><label className="text-sm">{label}<input type={type} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})} className="mt-1 block w-full rounded border border-slate-300 p-2"/></label>;
@@ -27,7 +28,7 @@ export default function NewClientsSales({token,onError}:{token:string;onError:(m
    <label className="text-sm">Clienți pe pagină<select value={form.limit} onChange={e=>setForm({...form,limit:e.target.value})} className="mt-1 block w-full rounded border p-2"><option>10</option><option>25</option><option>50</option></select></label>
    <div className="flex items-end"><button className="rounded bg-slate-900 px-4 py-2 text-white" disabled={loading}>Aplică filtrele</button></div>
   </form>
-  <p className="text-sm text-slate-600">Datele sunt afișate în ora UK. Lead = prima înregistrare în CRM. Timpul de conversație exclude soneria, așteptarea și apelurile marcate mesagerie vocală/fără răspuns; nu reprezintă durata totală a apelului. Sunt incluse apelurile Mediatel.</p>
+  <p className="text-sm text-slate-600">Datele sunt afișate în ora UK. Lead = cea mai veche dată înregistrată în sursele CRM asociate. Timpul de conversație exclude soneria, așteptarea și apelurile marcate mesagerie vocală/fără răspuns; nu reprezintă durata totală a apelului. Sunt incluse apelurile Mediatel.</p>
   {error&&<p role="alert" className="text-red-700">{error}</p>}
   {loading&&<p role="status">Se încarcă clienții și apelurile…</p>}
   {data&&!error&&<>
