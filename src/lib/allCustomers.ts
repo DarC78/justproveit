@@ -40,9 +40,15 @@ export type ContactBookingInput={requestId:string;appointmentDate:string;appoint
 async function bookingRequest<T>(token:string,contactId:string,payload?:ContactBookingInput):Promise<T>{
  const base=process.env.NEXT_PUBLIC_JPI_CRM_READ_API_BASE_URL||API_BASE_URL;
  const response=await fetch(`${base.replace(/\/+$/,"")}/justproveit/admin/crm/contacts/${encodeURIComponent(contactId)}/book-call`,{method:payload?'POST':'GET',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'});
- const result=await response.json();if(!response.ok)throw Error(result.error?.message||'Programarea nu a putut fi confirmata. Reincercati aceeasi cerere.');return result;
+ const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error?.message||'Programarea nu a putut fi confirmata. Reincercati aceeasi cerere.'),{status:response.status});return result;
 }
 export const loadContactBooking=(token:string,contactId:string)=>bookingRequest<ContactBookingContext>(token,contactId);
+export type ContactCallSlots={contactId:string;date:string;bookingId:string|null;timeZone:string;slotMinutes:number;slots:{time:string;endTime:string;startUtc:string;endUtc:string}[]};
+export async function loadContactCallSlots(token:string,contactId:string,date:string,bookingId:string|null,signal?:AbortSignal):Promise<ContactCallSlots>{
+ const base=process.env.NEXT_PUBLIC_JPI_CRM_READ_API_BASE_URL||API_BASE_URL,q=new URLSearchParams({date,...(bookingId?{bookingId}:{})});
+ const response=await fetch(`${base.replace(/\/+$/,'')}/justproveit/admin/crm/contacts/${encodeURIComponent(contactId)}/book-call?${q}`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store',signal}),data=await response.json();if(!response.ok)throw Error(data.error?.message||'Orele disponibile nu au putut fi încărcate.');
+ if(data.contactId?.toLowerCase()!==contactId.toLowerCase()||data.date!==date||data.bookingId!==bookingId||data.slotMinutes!==15||!Array.isArray(data.slots))throw Error('Orele disponibile nu au putut fi verificate.');return data;
+}
 export async function bookContactCall(token:string,contactId:string,payload:ContactBookingInput){
  const result=await bookingRequest<ContactActionResult>(token,contactId,payload);
  if(!result.success||result.action!=='book'||result.contactId.toLowerCase()!==contactId.toLowerCase()||!result.intentId||!result.appointmentAtUtc)throw Error('Rezultatul programarii nu a putut fi verificat. Reincercati aceeasi cerere.');return result;

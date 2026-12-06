@@ -255,3 +255,7 @@ The current frontend accepts queued/async responses too, but returning the creat
 - 24h reminder email is scheduled using the selected UK appointment time.
 - 1h WhatsApp reminder is scheduled with template `pensii_internationale_reminder_call_reminder_1h`, language `ro`, and parameters `firstname` and `calltime`.
 - Duplicate retries do not create duplicate manual bookings or duplicate reminders.
+
+## CRM Book a Call available times (5 December 2026)
+
+The shared ContactBookCall modal loads authenticated daily availability from GET `/justproveit/admin/crm/contacts/{id}/book-call?date=YYYY-MM-DD&bookingId=UUID` (optional bookingId for the selected active appointment). The time input is a dropdown containing only free 15-minute intervals, shown in Europe/London time. Changing the day or appointment invalidates the previous list immediately. Loading failures and empty days disable saving; the user can reload or choose another day. A save-time 409 refreshes availability. Unknown/network errors retain the same request ID for safe retry. Existing before-10 confirmation remains required. The backend serializes booking writes and checks overlap again before queuing the existing confirmation/reminder flow.
