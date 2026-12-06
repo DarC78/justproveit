@@ -20,6 +20,7 @@ export default function PipelineLeadControls({token,row,onChanged,allowHandleFor
   finally{busy.current=false;setSaving(false);}
  }
  return <div className="pipeline-lead-controls">
+  {row.whatsappPensionStatus==='STOPPED'&&<p role="status" style={{color:'#9b1c1c',fontWeight:700}}>WhatsApp Pensii STOPPED</p>}
   <button type="button" disabled={saving} onClick={()=>{setInvestigationText(row.investigation?.text||'');pending.current=null;setError('');setInvestigating(true);}}>ToInvestigate</button>
   {row.investigation&&<><small><strong>ToInvestigate:</strong> {row.investigation.text}</small>{!leadActionsOnly&&<button type="button" disabled={saving} onClick={()=>void save('clearInvestigation')}>Clear investigation flag</button>}</>}
   {investigating&&<dialog ref={investigationDialog} aria-label="ToInvestigate" onCancel={e=>{if(saving)e.preventDefault();else setInvestigating(false);}}><form onSubmit={e=>{e.preventDefault();if(investigationText.trim())void save('investigate');}}><h3>ToInvestigate</h3><label>Investigation details<textarea autoFocus required maxLength={2000} rows={5} value={investigationText} disabled={saving} onChange={e=>{setInvestigationText(e.target.value);pending.current=null;}}/></label><p>This only adds an investigation flag. Lead status, bookings and automations stay unchanged.</p>{error&&<p role="alert">{error}</p>}<button type="submit" disabled={saving||!investigationText.trim()}>ToInvestigate</button><button type="button" disabled={saving} onClick={()=>setInvestigating(false)}>Cancel</button></form></dialog>}
