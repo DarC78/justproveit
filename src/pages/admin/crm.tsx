@@ -3983,7 +3983,7 @@ function AgentReportPanel({ token, onError }: { token: string; onError: (message
 
       <p className="green-label">Each minute with recorded CRM activity counts as one full active minute, once per agent, including the current minute. Overlapping talk, clerical and break time does not reduce this count. Counts use recorded activity and approved CRM/Mediatel mappings.</p>
       {crmProductivity?.warnings.map(warning=><p key={warning} role="status">{warning}</p>)}
-      <p className="green-label">Calls placed and valid calls include outgoing manual/dialler calls in the selected period. Sales intentions: VA_CUMPARA / PROGRAMARE_CONSULTATIE. Sales use the same new-client records as Arată vânzările, attributed through valid conversations in the 30 days before each sale. A shared sale counts once in the selected-agent total; missing or ambiguous phone matches are excluded. All four metrics use the report's Romania timezone.</p>
+      <p className="green-label">Calls placed and valid calls include outgoing manual/dialler calls in the selected period. Sales intentions: VA_CUMPARA / PROGRAMARE_CONSULTATIE. Sales use the same new-client records as Arată vânzările, attributed through valid conversations in the 30 days before each sale. A shared sale counts once in the selected-agent total; missing or ambiguous phone matches are excluded. All four metrics use the report&apos;s Romania timezone.</p>
       {outcomeMetrics?.warnings.map(warning=><p key={warning} role="status">{warning}</p>)}
 
       <DataTable
