@@ -10,7 +10,7 @@ export default function PipelineLeadControls({token,row,onChanged,allowHandleFor
  const [investigating,setInvestigating]=useState(false),[investigationText,setInvestigationText]=useState('');
  const investigationDialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(investigating)investigationDialog.current?.showModal();},[investigating]);
- const canEnd=['newLead','SimulationInProgress','SimulationDone','ScheduledCall','AgreedToBuy','ToAdrian','clients'].includes(row.pipelineStatus||'');
+ const canEnd=['newLead','SimulationInProgress','SimulationDone','ScheduledCall','AgreedToBuy','ToAdrian','clients','VIP'].includes(row.pipelineStatus||'');
  useEffect(()=>{setStage(row.manualStage?.stage||'');pending.current=null;setError('');},[row.contactId,row.pipelineVersion,row.manualStage?.stage]);
  async function save(action:'stage'|'handle'|'end'|'reopen'|'investigate'|'clearInvestigation'){
   if(busy.current)return;busy.current=true;setSaving(true);setError('');
@@ -27,7 +27,7 @@ export default function PipelineLeadControls({token,row,onChanged,allowHandleFor
   {row.ended?<><strong>Ended lead</strong><small>{row.ended.reason}{row.ended.actor?` — ${row.ended.actor}`:''}</small>{!leadActionsOnly&&<button type="button" disabled={saving} onClick={()=>void save('reopen')}>Reopen Lead</button>}</>:<>
   <button type="button" disabled={saving||!canEnd} title={canEnd?undefined:'Pipeline classification is unavailable. Refresh before ending this lead.'} onClick={()=>setEnding(true)}>End Lead</button>
   {ending&&<form onSubmit={e=>{e.preventDefault();if(reason.trim())void save('end');}}><p>Ending this lead removes all its contact phone numbers from every dialler campaign.</p><label>Resolution for ending lead<select aria-label="Resolution for ending lead" required value={reason} disabled={saving} onChange={e=>{setReason(e.target.value);pending.current=null;}}><option value="">Choose a resolution</option>{END_LEAD_RESOLUTIONS.map(value=><option key={value} value={value}>{value}</option>)}</select></label><button type="submit" disabled={saving||!reason.trim()}>Confirm End Lead</button><button type="button" disabled={saving} onClick={()=>{setEnding(false);setReason('');pending.current=null;}}>Cancel</button></form>}
-  <div className="stage-controls"><label>Assign pipeline stage<select aria-label="Assign pipeline stage" disabled={saving} value={stage} onChange={e=>{setStage(e.target.value as ManualPipelineStage|'');pending.current=null;setError('');}}><option value="">Automatic</option><option value="AgreedToBuy">AgreedToBuy</option><option value="ToAdrian">ToAdrian</option><option value="clients">Client</option></select></label>
+  <div className="stage-controls"><label>Assign pipeline stage<select aria-label="Assign pipeline stage" disabled={saving} value={stage} onChange={e=>{setStage(e.target.value as ManualPipelineStage|'');pending.current=null;setError('');}}><option value="">Automatic</option><option value="AgreedToBuy">AgreedToBuy</option><option value="ToAdrian">ToAdrian</option><option value="clients">Client</option><option value="VIP">VIP</option></select></label>
    <button type="button" disabled={saving||(!stage&&!row.manualStage)} onClick={()=>void save('stage')}>{saving?'Saving…':'Assign stage'}</button></div>
   {row.manualStage&&<small>Manual assignment{row.manualStage.actor?` by ${row.manualStage.actor}`:''}. {row.priority===0?'P0 awaiting review.':'Current alert handled.'}</small>}
   </>}

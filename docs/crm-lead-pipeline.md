@@ -206,3 +206,7 @@ playback. All authorised CRM users can mark, clear and listen. Transcription run
 automatically within the existing spending limit and reuses completed transcripts.
 Missing recordings show a pending/unavailable state. Audio is fetched only after
 pressing Listen and browser blob URLs are revoked on navigation.
+
+## VIP (9 December 2026)
+
+VIP appears immediately after To be listened and is available in every shared Assign pipeline stage control. It uses the existing manual assignment API and clears with Automatic. VIP shares AgreedToBuy priority/handled-event display and preserves cohort, closure, booking precedence and future-date rules.
