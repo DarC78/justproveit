@@ -51,3 +51,10 @@
 - Publish changes on a feature branch and open a Gitea pull request. Main rejects direct/force pushes and administrator merge overrides. Wait for the latest PR revision to pass required tests/build, merge through Gitea, then verify its normal deployment. Keep the branch up to date with main. Never fabricate statuses or bypass checks.
 - The user selected CI-gated PRs without mandatory independent approval for now. An agent may merge its passing PR when rejected/unresolved reviews are cleared; outbound messages and other restricted actions still require their existing authorization.
 - Preserve proveitweb-live on GitHub; its source and deployment rules are excluded.
+
+
+## In-house CI lanes
+
+- Required PR verification runs on `inhouse-validation`; production deployments stay on `inhouse-linux`. Keep one job per independent Docker daemon.
+- Preserve required status names and protected-main checks. Cancel superseded validation runs only, not production or operational jobs.
+- PR validation owns the tests and production build. Deployment workflows run on main/manual release events, not PR events. Update feature branches from main to inherit this routing.
