@@ -85,8 +85,8 @@ test('pipeline filters and paginates server-side and opens the correct contact h
   const options=[...document.querySelector('[aria-label="Pipeline status"]').options].map(o=>o.value);assert.equal(options.indexOf('ToAdrian'),options.indexOf('AgreedToBuy')+1);assert.equal(options.indexOf('clients'),options.indexOf('ToAdrian')+1);
   await React.act(async()=>{const select=document.querySelector('[aria-label="Pipeline status"]');select.value='ToAdrian';select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});assert.equal(new URL(calls.at(-1).url).searchParams.get('status'),'ToAdrian');assert.equal(document.querySelector('thead th').textContent,'Date / time (UK)');assert.equal(JSON.parse(window.localStorage.getItem('proveit.crm.leadPipeline.filters.v1:another-user')).status,'ToAdrian');
   await React.act(async()=>{const select=document.querySelector('[aria-label="Pipeline status"]');select.value='ScheduledCall';select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
-  await React.act(async()=>scheduledTable.onAdrianCall(scheduledTable.rows[0]));
-  const handoff=new URL(calls.at(-1).url).searchParams;assert.equal(handoff.get('status'),'ToAdrian');assert.equal(handoff.get('search'),'Fixture');assert.equal(handoff.get('source'),'');assert.equal(handoff.get('inboundDays'),'0');assert.equal(handoff.get('offset'),'0');assert.equal(history.contactId,'scheduled-2');
+  assert.equal(scheduledTable.onAdrianCall,undefined);
+  assert.equal(new URL(calls.at(-1).url).searchParams.get('status'),'ScheduledCall');
  }finally{await React.act(async()=>root.unmount());global.fetch=previous;dom.window.close();delete global.window;delete global.document;}
 });
 

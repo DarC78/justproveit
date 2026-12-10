@@ -2,6 +2,7 @@ import LeadAgentAssignment from "./LeadAgentAssignment";
 import Link from "next/link";
 import {useState,useEffect,type ReactNode} from "react";
 import PhoneHistoryModal from "./PhoneHistoryModal";
+import LeadPhoneHistory from "./LeadPhoneHistory";
 import BookingCallHistory from "./BookingCallHistory";
 import BookingActions from "./BookingActions";
 import {bookingActionNotice} from "@/lib/bookedCalls";
@@ -18,8 +19,8 @@ function YesNo({value}:{value:boolean|null|undefined}) {
     <style jsx>{`span{display:inline-block;border-radius:20px;padding:3px 9px;font-weight:700;font-size:12px}.yes{background:#e5f4e9;color:#196a35}.no{background:#fff2d6;color:#855a0b}.unknown{color:#667085}`}</style></span>;
 }
 
-export default function ScheduledCallsTable({token,rows,attention=false,pipeline=false,showCallDate=false,showCallbackPriority=false,onChanged,renderExtraActions,onAdrianCall,renderNextMeetings}:{
-  renderNextMeetings?:(row:ScheduledCallRow)=>ReactNode;onAdrianCall?:(row:ScheduledCallRow)=>void;token:string;rows:(ScheduledCallRow&{leadSource?:string})[];attention?:boolean;pipeline?:boolean;showCallDate?:boolean;showCallbackPriority?:boolean;onChanged:(notice:string)=>void;renderExtraActions?:(row:ScheduledCallRow)=>ReactNode;
+export default function ScheduledCallsTable({token,rows,attention=false,pipeline=false,showCallDate=false,showCallbackPriority=false,onChanged,renderExtraActions,renderNextMeetings}:{
+  renderNextMeetings?:(row:ScheduledCallRow)=>ReactNode;token:string;rows:(ScheduledCallRow&{leadSource?:string})[];attention?:boolean;pipeline?:boolean;showCallDate?:boolean;showCallbackPriority?:boolean;onChanged:(notice:string)=>void;renderExtraActions?:(row:ScheduledCallRow)=>ReactNode;
 }) {
   const [historyBooking,setHistoryBooking]=useState<ScheduledCallRow|null>(null);
   const [now,setNow]=useState(()=>new Date());
@@ -45,8 +46,8 @@ export default function ScheduledCallsTable({token,rows,attention=false,pipeline
         {attention&&row.lastMediatelWhatsAppFromClient&&<small>Last client message: {dateTime(row.lastMediatelWhatsAppAtUtc)}</small>}
       </th>
       <td>{row.adrianReadOnly?<strong className="adrian-booking">Call booked with Adrian</strong>:<LeadAgentAssignment token={token} contactId={row.contactId} assignment={row.assignment} calledAgents={row.calledAgents} onChanged={onChanged}/>}</td>
-      <td className="phone">{row.phone?<button type="button" className="phone-history" aria-haspopup={row.adrianReadOnly?undefined:"dialog"}
-        aria-label={row.adrianReadOnly?`Open ToAdrian details for ${row.phone}`:`Open WhatsApp and call history for ${row.phone}`} onClick={()=>row.adrianReadOnly?onAdrianCall?.(row):setHistoryBooking(row)}>{row.phone}</button>:"Unavailable"}</td>
+      <td className="phone">{row.phone?<button type="button" className="phone-history" aria-haspopup="dialog"
+        aria-label={`Open WhatsApp and call history for ${row.phone}`} onClick={()=>setHistoryBooking(row)}>{row.phone}</button>:"Unavailable"}</td>
       <td className="history"><BookingCallHistory booking={row}/></td>
       <td>{dateTime(row.leadCreatedAtUtc)}</td><td>{dateTime(row.bookedAtUtc)}</td>
       {!pipeline&&<><td><YesNo value={row.bookingEmailSent}/></td><td><YesNo value={row.bookingWhatsAppSent}/></td>
@@ -72,5 +73,5 @@ export default function ScheduledCallsTable({token,rows,attention=false,pipeline
       .number{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
       .phone-history{border:0;background:none;padding:0;color:#123c92;text-decoration:underline;font:inherit;cursor:pointer}.phone-history:focus-visible{outline:2px solid #123c92;outline-offset:4px}
     `}</style>
-  </div>{historyBooking&&<PhoneHistoryModal key={historyBooking.intentId} token={token} booking={historyBooking} onClose={()=>setHistoryBooking(null)}/>}</>;
+  </div>{historyBooking?.adrianReadOnly?<dialog open aria-label="Lead WhatsApp and call history" style={{position:"fixed",inset:0,zIndex:1000,width:"min(1100px,95vw)",maxHeight:"90vh",overflow:"auto"}} onKeyDown={event=>{if(event.key==="Escape")setHistoryBooking(null);}}><button type="button" autoFocus onClick={()=>setHistoryBooking(null)}>Close history</button><LeadPhoneHistory key={historyBooking.contactId} token={token} contactId={historyBooking.contactId} phone={historyBooking.phone} name={historyBooking.name||"Client"} onCollapse={()=>setHistoryBooking(null)}/></dialog>:historyBooking&&<PhoneHistoryModal key={historyBooking.intentId} token={token} booking={historyBooking} onClose={()=>setHistoryBooking(null)}/>}</>;
 }
