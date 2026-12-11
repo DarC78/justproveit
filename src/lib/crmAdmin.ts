@@ -679,7 +679,7 @@ export type CrmAgentReportAgentOption = {
   payment?: CrmAgentReportPaymentSummary | null;
 };
 
-export type AgentActivityHistogram={date:string;fromDate?:string;toDate?:string;layout?:'timeline';timeZone:string;intervalMinutes:number;total:number;bins:Array<{date?:string;startUtc?:string;time:string;count:number;talkedMinutes?:number;clericalMinutes?:number;pauseMinutes?:number}>};
+export type AgentActivityHistogram={date:string;fromDate?:string;toDate?:string;layout?:'timeline';timeZone:string;intervalMinutes:number;total:number;bins:Array<{date?:string;startUtc?:string;time:string;count:number;loggedMinutes?:number;loggedAgentCount?:number;talkedMinutes?:number;clericalMinutes?:number;pauseMinutes?:number}>};
 export type AgentCrmProductivity={activityHistogram?:AgentActivityHistogram;unavailable?:boolean;totals:{activeCrmSeconds:number|null;simulationsDone:number|null;casesOpened:number|null;casesUpdated:number|null}|null;mappedAgentIds?:number[];warnings:string[];coverageFromUtc?:string};
 export type AgentOutcomeMetrics={totals:{callsPlaced:number|null;validCalls:number|null;salesIntentions:number|null;sales:number|null};salesByAgent?:Array<{agentId:number;sales:number}>;warnings:string[];attributionWindowDays?:number;timeZone?:string};
 export type CrmAgentReportResponse = {
